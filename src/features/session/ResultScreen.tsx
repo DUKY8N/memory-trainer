@@ -6,6 +6,7 @@ import type { Discipline } from '@/features/disciplines/types'
 import type { Score } from '@/lib/scoring'
 import { cx } from '@/utils/cx'
 import { formatMs } from '@/utils/formatTime'
+import { ordinal } from '@/utils/ordinal'
 import styles from './ResultScreen.module.css'
 import { RunHeader } from './RunHeader'
 
@@ -80,7 +81,7 @@ export function ResultScreen({
             const mark = score.marks[i]
             return (
               <li key={i} className={styles.cell} data-mark={mark}>
-                <span className={styles.index}>{i + 1}</span>
+                <span className={styles.index}>{ordinal(i + 1)}</span>
                 <span className={styles.expected}>{key(item)}</span>
                 {mark === 'wrong' && (
                   <span className={styles.given}>
