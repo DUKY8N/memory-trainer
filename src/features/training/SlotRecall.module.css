@@ -1,0 +1,63 @@
+.root {
+  -webkit-user-select: none;
+  user-select: none;
+  --slot-w: var(--mt-card-w);
+  --slot-h: var(--mt-card-h);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-24);
+}
+
+.root.photo {
+  --slot-w: var(--mt-photo);
+  --slot-h: var(--mt-photo);
+}
+
+.slots,
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-4);
+}
+
+@media (min-width: 720px) {
+  .root.card .pool {
+    display: grid;
+    grid-template-columns: repeat(13, var(--slot-w));
+  }
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+}
+
+.number {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-size: var(--mt-fs-caption);
+  color: var(--mt-ink-soft);
+  text-align: left;
+}
+
+.box,
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--slot-w);
+  height: var(--slot-h);
+  padding: 0;
+  border: none;
+  background: var(--mt-paper-face);
+}
+
+.box[aria-current] {
+  padding: var(--mt-space-4);
+  background: var(--mt-ink);
+}
+
+.item {
+  background: transparent;
+}

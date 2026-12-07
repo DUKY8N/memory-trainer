@@ -1,0 +1,7 @@
+.root {
+  composes: tabs from '@/styles/patterns.module.css';
+}
+
+.tab {
+  composes: tab from '@/styles/patterns.module.css';
+}

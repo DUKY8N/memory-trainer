@@ -1,0 +1,16 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-8);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mt-space-16);
+  min-height: var(--mt-size-control);
+  font-size: var(--mt-fs-label);
+  font-weight: var(--mt-fw-bold);
+  letter-spacing: var(--mt-ls-label);
+}

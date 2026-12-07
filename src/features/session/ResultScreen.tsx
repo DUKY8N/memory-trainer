@@ -1,0 +1,93 @@
+import { Button } from '@/components/Button'
+import { Group } from '@/components/Group'
+import { Panel, type Pair } from '@/components/Panel'
+import { Screen } from '@/components/Screen'
+import type { Discipline } from '@/features/disciplines/types'
+import type { Score } from '@/lib/scoring'
+import { cx } from '@/utils/cx'
+import { formatMs } from '@/utils/formatTime'
+import styles from './ResultScreen.module.css'
+import { RunHeader } from './RunHeader'
+
+export function ResultScreen({
+  discipline: d,
+  items,
+  answer,
+  score,
+  memoMs,
+  recallMs,
+  label,
+  pass,
+  passed,
+  newBest,
+  onNext,
+  onNew,
+  onSetup,
+}: {
+  discipline: Discipline
+  items: string[]
+  answer: string[]
+  score: Score
+  memoMs: number
+  recallMs: number
+  label: string
+  pass: number | null
+  passed: boolean
+  newBest: boolean
+  onNext?: () => void
+  onNew: () => void
+  onSetup: () => void
+}) {
+  const intro =
+    pass === null
+      ? undefined
+      : passed
+        ? '통과했습니다. 다음 레벨이 열렸습니다.'
+        : `다음 레벨은 ${pass}${d.unit} 이상 맞히면 열립니다.`
+  const pairs: Pair[] = [
+    { label: '암기', value: formatMs(memoMs) },
+    { label: '회상', value: formatMs(recallMs) },
+  ]
+  if (pass !== null) pairs.push({ label: '판정', value: passed ? '통과' : '미달' })
+  if (newBest) pairs.push({ label: '최고 기록', value: '새 기록', tone: 'record' })
+
+  const key = (id: string) => (d.KeyView ? <d.KeyView id={id} /> : id)
+
+  return (
+    <Screen
+      name="result"
+      header={<RunHeader step="결과" onHome={onSetup} />}
+      title={`${d.name} 결과`}
+      intro={intro}
+    >
+      <Panel wide kicker={label} title={`${score.correct} / ${score.total}${d.unit}`} pairs={pairs}>
+        <Button onClick={onSetup}>설정</Button>
+        {onNext && <Button onClick={onNew}>새 문제</Button>}
+        <Button variant="primary" onClick={onNext ?? onNew} autoFocus>
+          {onNext ? '다음 레벨' : '새 문제'}
+        </Button>
+      </Panel>
+
+      <Group title="위치별 결과">
+        <ol className={cx(styles.list, d.wideCells && styles.wide, styles[d.tile ?? 'text'])}>
+          {items.map((item, i) => {
+            const mark = score.marks[i]
+            return (
+              <li key={i} className={styles.cell} data-mark={mark}>
+                <span className={styles.index}>{i + 1}</span>
+                <span className={styles.expected}>{key(item)}</span>
+                {mark === 'wrong' && (
+                  <span className={styles.given}>
+                    <span className="sr-only">내 답: </span>
+                    {key(d.normalize ? d.normalize(answer[i]) : answer[i])}
+                  </span>
+                )}
+                {mark === 'empty' && <span className={styles.given}>비움</span>}
+              </li>
+            )
+          })}
+        </ol>
+      </Group>
+    </Screen>
+  )
+}

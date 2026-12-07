@@ -1,0 +1,80 @@
+:root {
+  --mt-paper: #ece5cf;
+  --mt-paper-face: #e4dcc4;
+
+  --mt-ink: #232b3d;
+  --mt-ink-soft: #4a4d57;
+  --mt-ink-off: color-mix(in srgb, var(--mt-ink-soft) 45%, transparent);
+  --mt-on-ink: #ece5cf;
+  --mt-on-ink-soft: #cfc7ae;
+
+  --mt-accent: #9c3120;
+
+  --mt-card-paper: #f6f1df;
+  --mt-card-shade: #ddd3b6;
+  --mt-card-edge: #bfb596;
+  --mt-card-black: #232b3d;
+  --mt-card-red: #b8402a;
+
+  --mt-font:
+    'Inter', 'Noto Sans KR Variable', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic',
+    sans-serif;
+  --mt-fs-display: 36px;
+  --mt-fs-title: 22px;
+  --mt-fs-number: 16px;
+  --mt-fs-label: 15px;
+  --mt-fs-body: 14px;
+  --mt-fs-small: 13px;
+  --mt-fs-caption: 12px;
+  --mt-fw-regular: 400;
+  --mt-fw-medium: 500;
+  --mt-fw-bold: 600;
+  --mt-lh-tight: 1.1;
+  --mt-lh-snug: 1.3;
+  --mt-lh-body: 1.55;
+  --mt-lh-none: 1;
+  --mt-ls-display: -0.03em;
+  --mt-ls-number: -0.02em;
+  --mt-ls-label: -0.01em;
+
+  --mt-space-4: 4px;
+  --mt-space-8: 8px;
+  --mt-space-12: 12px;
+  --mt-space-16: 16px;
+  --mt-space-24: 24px;
+  --mt-space-32: 32px;
+  --mt-space-40: 40px;
+  --mt-space-48: 48px;
+  --mt-space-64: 64px;
+
+  --mt-size-control: 44px;
+  --mt-size-field: 48px;
+  --mt-size-action: 56px;
+
+  --mt-radius: 0;
+  --mt-page-max: 1120px;
+  --mt-cell-min: 52px;
+  --mt-cell-text-min: 128px;
+  --mt-cell-photo-min: 72px;
+  --mt-field-min: 104px;
+  --mt-field-text-min: 168px;
+  --mt-card-w: 44px;
+  --mt-card-h: 56px;
+  --mt-photo: 64px;
+  --mt-title-min: 480px;
+  --mt-aside-width: 380px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --mt-paper: #1f2636;
+  --mt-paper-face: #262e41;
+  --mt-ink: #ece5cf;
+  --mt-ink-soft: #b4b0a2;
+  --mt-on-ink: #1f2636;
+  --mt-on-ink-soft: #4a4d57;
+  --mt-accent: #e58a6b;
+
+  color-scheme: dark;
+}

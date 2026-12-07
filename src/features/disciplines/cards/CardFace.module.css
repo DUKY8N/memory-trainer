@@ -1,0 +1,29 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--mt-card-paper);
+  color: var(--mt-card-black);
+  gap: 3px;
+  padding-bottom: 2px;
+  font-size: var(--mt-fs-number);
+  font-weight: var(--mt-fw-bold);
+  line-height: var(--mt-lh-none);
+}
+
+.root.tight b {
+  letter-spacing: -0.08em;
+  margin-right: 0.08em;
+}
+
+.root.red {
+  color: var(--mt-card-red);
+}
+
+.root svg {
+  width: 15px;
+  height: 15px;
+}

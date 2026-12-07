@@ -1,0 +1,19 @@
+.root {
+  display: flex;
+  background: var(--mt-paper-face);
+}
+
+.root button {
+  min-height: var(--mt-size-control);
+  padding: 0 var(--mt-space-16);
+  border: none;
+  background: transparent;
+  color: var(--mt-ink);
+  font-size: var(--mt-fs-small);
+  font-weight: var(--mt-fw-medium);
+}
+
+.root button[aria-pressed='true'] {
+  background: var(--mt-ink);
+  color: var(--mt-on-ink);
+}

@@ -1,0 +1,12 @@
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mt-space-4);
+}
+
+.root span {
+  padding: 0 var(--mt-space-12);
+  font-size: var(--mt-fs-small);
+  color: var(--mt-ink-soft);
+}

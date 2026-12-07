@@ -1,0 +1,6 @@
+dist
+pnpm-lock.yaml
+public
+src/features/disciplines/images/photos.json
+scripts/photos/selected.json
+.photo-cache

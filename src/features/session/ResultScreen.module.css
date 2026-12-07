@@ -1,0 +1,71 @@
+.list {
+  composes: cells from '@/styles/patterns.module.css';
+}
+
+.wide {
+  --cell-min: var(--mt-cell-text-min);
+}
+
+.photo {
+  --cell-min: var(--mt-cell-photo-min);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-4);
+  min-height: var(--mt-size-action);
+  padding: var(--mt-space-8);
+  background: var(--mt-paper-face);
+}
+
+.cell .index {
+  font-size: var(--mt-fs-caption);
+  color: var(--mt-ink-soft);
+}
+
+.cell .expected {
+  font-size: var(--mt-fs-number);
+  font-weight: var(--mt-fw-medium);
+  letter-spacing: var(--mt-ls-number);
+  line-height: var(--mt-lh-snug);
+}
+
+.cell .given {
+  font-size: var(--mt-fs-caption);
+  color: var(--mt-ink-soft);
+}
+
+.cell[data-mark='wrong'] {
+  background: var(--mt-ink);
+  color: var(--mt-on-ink);
+}
+
+.cell[data-mark='wrong'] .index,
+.cell[data-mark='wrong'] .given {
+  color: var(--mt-on-ink-soft);
+}
+
+.text [data-mark='wrong'] .given {
+  text-decoration: line-through;
+}
+
+.cell[data-mark='empty'] {
+  color: var(--mt-ink-soft);
+}
+
+.card .expected,
+.card .given {
+  width: calc(var(--mt-card-w) - var(--mt-space-8));
+  height: calc(var(--mt-card-h) - var(--mt-space-8));
+}
+
+.photo .expected {
+  width: calc(var(--mt-photo) - var(--mt-space-8));
+  height: calc(var(--mt-photo) - var(--mt-space-8));
+}
+
+.photo .given img {
+  width: calc(var(--mt-photo) / 2);
+  height: calc(var(--mt-photo) / 2);
+}

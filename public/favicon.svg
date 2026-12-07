@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Memory Trainer</title>
+  <style>
+    path { fill: #232B3D; }
+    @media (prefers-color-scheme: dark) { path { fill: #ECE5CF; } }
+  </style>
+  <path d="M0 0H24L50 46L76 0H100V100H0Z"/>
+</svg>

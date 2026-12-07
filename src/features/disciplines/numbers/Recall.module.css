@@ -1,0 +1,45 @@
+.root {
+  -webkit-user-select: none;
+  user-select: none;
+  position: relative;
+}
+
+.input {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: var(--mt-fs-number); /* 16px 미만이면 iOS가 입력할 때 화면을 확대한다 */
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mt-space-12);
+}
+
+.group {
+  display: flex;
+  gap: var(--mt-space-4);
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mt-size-control);
+  height: var(--mt-size-control);
+  background: var(--mt-paper-face);
+  font-size: var(--mt-fs-number);
+  font-weight: var(--mt-fw-medium);
+  cursor: pointer;
+}
+
+.cell[aria-current] {
+  background: var(--mt-ink);
+  color: var(--mt-on-ink);
+}

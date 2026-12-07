@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+*.log
+.DS_Store
+
+# 사진 후보 (scripts/photos/fetch.mjs 가 받는 원본)
+.photo-cache

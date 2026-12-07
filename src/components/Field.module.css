@@ -1,0 +1,28 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mt-space-4);
+  min-width: 0;
+}
+
+.root label {
+  font-size: var(--mt-fs-caption);
+  color: var(--mt-ink-soft);
+}
+
+.root input {
+  width: 100%;
+  height: var(--mt-size-field);
+  padding: 0 var(--mt-space-12);
+  border: none;
+  background: var(--mt-paper-face);
+  color: var(--mt-ink);
+  font-size: var(--mt-fs-number);
+  font-weight: var(--mt-fw-medium);
+  letter-spacing: var(--mt-ls-number);
+}
+
+.root input::placeholder {
+  color: var(--mt-ink-soft);
+  font-weight: var(--mt-fw-regular);
+}

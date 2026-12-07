@@ -1,0 +1,5 @@
+.root {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--mt-field-text-min), 1fr));
+  gap: var(--mt-space-8);
+}
