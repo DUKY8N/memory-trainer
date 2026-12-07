@@ -61,8 +61,14 @@ export function ResultScreen({
       intro={intro}
     >
       <Panel wide kicker={label} title={`${score.correct} / ${score.total}${d.unit}`} pairs={pairs}>
-        <Button onClick={onSetup}>설정</Button>
-        {onNext && <Button onClick={onNew}>새 문제</Button>}
+        <Button size="large" onClick={onSetup}>
+          설정
+        </Button>
+        {onNext && (
+          <Button size="large" onClick={onNew}>
+            새 문제
+          </Button>
+        )}
         <Button variant="primary" onClick={onNext ?? onNew} autoFocus>
           {onNext ? '다음 레벨' : '새 문제'}
         </Button>

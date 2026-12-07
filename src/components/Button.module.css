@@ -41,13 +41,12 @@
 }
 
 .large {
-  flex: none;
-  width: var(--mt-size-action);
   min-height: var(--mt-size-action);
   font-size: var(--mt-fs-label);
   font-weight: var(--mt-fw-bold);
 }
 
-.large:not(:disabled):hover:not(:active) {
-  filter: none;
+.icon.large {
+  flex: none;
+  width: var(--mt-size-action);
 }

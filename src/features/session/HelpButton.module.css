@@ -6,6 +6,7 @@
   background: var(--mt-paper);
   color: var(--mt-ink);
   font-size: var(--mt-fs-small);
+  --btn-face: var(--mt-paper-face);
 }
 
 .dialog::backdrop {
