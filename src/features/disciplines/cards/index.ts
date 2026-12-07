@@ -2,7 +2,7 @@ import type { Discipline } from '@/features/disciplines/types'
 import { allCorrect } from '@/lib/levels'
 import { sample } from '@/utils/rng'
 import { CardFace } from './CardFace'
-import { DECK } from './deck'
+import { CARD_FONT, CARD_WEIGHT, DECK } from './deck'
 import { Memorize } from './Memorize'
 import { Recall } from './Recall'
 
@@ -22,7 +22,10 @@ export const cards: Discipline = {
   ],
   tile: 'card',
   generate: (count, rng) => sample(DECK, count, rng),
-  preload: () => void import('./CardDeck'),
+  preload: () => {
+    void import('./CardDeck')
+    void document.fonts.load(`${CARD_WEIGHT} 76px ${CARD_FONT}`)
+  },
   KeyView: CardFace,
   Memorize,
   Recall,

@@ -74,12 +74,12 @@ describe('카드 앞면', () => {
     }
   })
 
-  it('에이스는 가운데 큰 무늬 하나, 그림 카드는 옅은 면 위에 글자와 무늬', () => {
+  it('에이스는 가운데 큰 무늬 하나, 그림 카드는 선으로 두른 틀 안에 글자와 무늬', () => {
     expect(suits('AS')).toBe(3)
-    expect(cardFront('AS').shade).toBeNull()
+    expect(cardFront('AS').frame).toBeNull()
     for (const id of ['JC', 'QD', 'KS']) {
       expect(ranks(id)).toBe(3)
-      expect(cardFront(id).shade).not.toBeNull()
+      expect(cardFront(id).frame).not.toBeNull()
     }
   })
 

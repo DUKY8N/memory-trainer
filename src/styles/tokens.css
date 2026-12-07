@@ -13,7 +13,7 @@
 
   --mt-card-paper: #f6f1df;
   --mt-card-shade: #ddd3b6;
-  --mt-card-edge: #bfb596;
+  --mt-card-edge: #ddd3b6;
   --mt-card-black: #232b3d;
   --mt-card-red: #b8402a;
 
@@ -77,6 +77,7 @@
   --mt-on-ink-soft: #4a4d57;
   --mt-accent: #e58a6b;
   --mt-solved: #d9b65c;
+  --mt-card-edge: #a0a09b;
 
   color-scheme: dark;
 }

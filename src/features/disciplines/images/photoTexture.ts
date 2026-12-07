@@ -1,9 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { cardColor } from '@/styles/cardColor'
 
-const PHOTO = 400
-const FRAME = 16
-const SIDE = PHOTO + FRAME * 2
+const SIDE = 432
 
 interface Entry {
   texture: CanvasTexture
@@ -24,13 +22,8 @@ export function photoTexture(src: string, onReady: () => void): CanvasTexture {
   canvas.width = SIDE
   canvas.height = SIDE
   const ctx = canvas.getContext('2d')!
-  ctx.fillStyle = cardColor('paper')
-  ctx.fillRect(0, 0, SIDE, SIDE)
-  ctx.strokeStyle = cardColor('edge')
-  ctx.lineWidth = 3
-  ctx.strokeRect(1.5, 1.5, SIDE - 3, SIDE - 3)
   ctx.fillStyle = cardColor('shade')
-  ctx.fillRect(FRAME, FRAME, PHOTO, PHOTO)
+  ctx.fillRect(0, 0, SIDE, SIDE)
 
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace
@@ -40,7 +33,7 @@ export function photoTexture(src: string, onReady: () => void): CanvasTexture {
 
   const img = new Image()
   img.onload = () => {
-    ctx.drawImage(img, FRAME, FRAME, PHOTO, PHOTO)
+    ctx.drawImage(img, 0, 0, SIDE, SIDE)
     texture.needsUpdate = true
     entry.loaded = true
     entry.waiting.forEach((fn) => fn())

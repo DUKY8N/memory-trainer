@@ -29,7 +29,9 @@ export function parseCard(id: string) {
 
 export const CARD_W = 250
 export const CARD_H = 350
-export const CARD_FONT = 'Georgia, "Times New Roman", serif'
+export const CARD_FONT = "Inter, 'Noto Sans KR Variable', sans-serif"
+export const CARD_WEIGHT = 500
+export const CARD_TRACKING = -0.04
 
 const L = 78
 const C = CARD_W / 2
@@ -81,7 +83,7 @@ export function cardFront(id: string) {
   for (const flip of [false, true]) {
     const at = (x: number, y: number) => (flip ? { x: CARD_W - x, y: CARD_H - y, flip } : { x, y })
     glyphs.push(
-      { kind: 'rank', size: rank.length > 1 ? 30 : 36, ...at(27, 40) },
+      { kind: 'rank', size: rank.length > 1 ? 32 : 38, ...at(rank.length > 1 ? 29 : 27, 40) },
       { kind: 'suit', size: 24, ...at(27, 74) },
     )
   }
@@ -92,5 +94,5 @@ export function cardFront(id: string) {
   else
     glyphs.push({ kind: 'rank', x: C, y: 150, size: 96 }, { kind: 'suit', x: C, y: 232, size: 56 })
 
-  return { ...card, glyphs, shade: pips || rank === 'A' ? null : { x: 62, y: 58, w: 126, h: 234 } }
+  return { ...card, glyphs, frame: pips || rank === 'A' ? null : { x: 62, y: 58, w: 126, h: 234 } }
 }

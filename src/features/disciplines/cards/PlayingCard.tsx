@@ -1,8 +1,8 @@
-import { CARD_FONT, CARD_H, CARD_W, SUIT_BOX, cardFront } from './deck'
+import { CARD_FONT, CARD_H, CARD_TRACKING, CARD_W, CARD_WEIGHT, SUIT_BOX, cardFront } from './deck'
 import styles from './PlayingCard.module.css'
 
 export function PlayingCard({ id }: { id: string }) {
-  const { rank, red, path, label, glyphs, shade } = cardFront(id)
+  const { rank, red, path, label, glyphs, frame } = cardFront(id)
   return (
     <svg
       className={styles.root}
@@ -11,24 +11,26 @@ export function PlayingCard({ id }: { id: string }) {
       aria-label={label}
       fill={`var(--mt-card-${red ? 'red' : 'black'})`}
       fontFamily={CARD_FONT}
-      fontWeight="600"
+      fontWeight={CARD_WEIGHT}
       textAnchor="middle"
       dominantBaseline="central"
     >
       <rect width={CARD_W} height={CARD_H} fill="var(--mt-card-paper)" />
-      {shade && (
+      {frame && (
         <rect
-          x={shade.x}
-          y={shade.y}
-          width={shade.w}
-          height={shade.h}
-          fill="var(--mt-card-shade)"
+          x={frame.x + 1}
+          y={frame.y + 1}
+          width={frame.w - 2}
+          height={frame.h - 2}
+          fill="none"
+          stroke={`var(--mt-card-${red ? 'red' : 'black'})`}
+          strokeWidth="2"
         />
       )}
       {glyphs.map((g, i) => {
         const place = `translate(${g.x} ${g.y})${g.flip ? ' rotate(180)' : ''}`
         return g.kind === 'rank' ? (
-          <text key={i} transform={place} fontSize={g.size}>
+          <text key={i} transform={place} fontSize={g.size} letterSpacing={g.size * CARD_TRACKING}>
             {rank}
           </text>
         ) : (
