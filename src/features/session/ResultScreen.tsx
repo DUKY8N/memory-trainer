@@ -62,7 +62,7 @@ export function ResultScreen({
     >
       <Panel wide kicker={label} title={`${score.correct} / ${score.total}${d.unit}`} pairs={pairs}>
         <Button size="large" onClick={onSetup}>
-          설정
+          처음으로
         </Button>
         {onNext && (
           <Button size="large" onClick={onNew}>
