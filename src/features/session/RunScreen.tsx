@@ -45,7 +45,7 @@ export function RunScreen({
     },
     회상: {
       title: `${d.name} 회상`,
-      intro: '외운 순서대로 채웁니다. 모르는 칸은 비워 둡니다.',
+      intro: '외운 순서대로 채웁니다.\n모르는 칸은 비워 둡니다.',
       kicker: '남은 시간',
       action: '채점하기',
     },

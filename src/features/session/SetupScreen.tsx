@@ -57,7 +57,7 @@ export function SetupScreen({
       name="setup"
       header={header}
       title={d.name}
-      intro={`무작위 ${d.nounObj} 최대한 정확하고 빠르게 외웁니다. 레벨이 오를수록 외울 ${d.nounSubj} 늘어납니다.`}
+      intro={`무작위 ${d.nounObj} 최대한 정확하고 빠르게 외웁니다.\n레벨이 오를수록 외울 ${d.nounSubj} 늘어납니다.`}
     >
       <Group
         title="훈련 고르기"

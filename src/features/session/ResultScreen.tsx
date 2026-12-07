@@ -43,7 +43,7 @@ export function ResultScreen({
     pass === null
       ? undefined
       : passed
-        ? '통과했습니다. 다음 레벨이 열렸습니다.'
+        ? '통과했습니다.\n다음 레벨이 열렸습니다.'
         : `다음 레벨은 ${pass}${d.unit} 이상 맞히면 열립니다.`
   const pairs: Pair[] = [
     { label: '암기', value: formatMs(memoMs) },
