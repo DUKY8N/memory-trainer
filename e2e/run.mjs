@@ -152,7 +152,28 @@ await section('설정 화면', async () => {
     JSON.stringify(await levels()),
   )
   check('레벨 칸에 제시 개수가 적혀 있다', (await text('[data-testid=level]')) === '1 8자리')
+  await page.waitForSelector('[data-testid=backdrop] canvas')
+  check(
+    '넓은 화면에는 외울 개수만큼의 칸이 장식으로 뜬다',
+    (await page.$eval('[data-testid=backdrop]', (e) => e.dataset.count)) === '8',
+  )
   await page.click('[data-testid=level]:nth-child(5)')
+  check(
+    '레벨을 바꾸면 장식의 칸 수도 바뀐다',
+    (await page.$eval('[data-testid=backdrop]', (e) => e.dataset.count)) === '30',
+  )
+  await page.$eval('[data-testid=backdrop] canvas', (e) => (e.dataset.mark = 'kept'))
+  await tab('카드')
+  check(
+    '종목을 바꿔도 장식 캔버스는 새로 만들지 않고 그대로 쓴다',
+    (await page.$eval('[data-testid=backdrop] canvas', (e) => e.dataset.mark)) === 'kept' &&
+      (await page.$eval('[data-testid=backdrop]', (e) => e.dataset.count)) === '4',
+  )
+  await tab('숫자')
+  check(
+    '장식 때문에 화면이 세로로 넘치지 않는다',
+    await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight),
+  )
   await begin()
   check(
     '앞 레벨을 건너뛰고 레벨 5를 바로 시작할 수 있다',
@@ -562,6 +583,7 @@ await section('좁은 화면', async () => {
     { width: 390, height: 780, deviceScaleFactor: 2 },
   )
   check('설정 화면이 가로로 넘치지 않는다', !(await overflow()))
+  check('좁은 화면에는 장식이 없다', !(await page.$('[data-testid=backdrop]')))
   await begin()
   await page.waitForSelector('[data-testid=deck] canvas', { timeout: 8000 })
   check('52장 암기 화면이 넘치지 않는다', !(await overflow()))

@@ -4,6 +4,7 @@ import { Button } from './components/Button'
 import { Header } from './components/Header'
 import { Tabs } from './components/Tabs'
 import { DISCIPLINES } from './features/disciplines'
+import { BackdropHost } from './features/session/BackdropHost'
 import { Session } from './features/session/Session'
 import { update, useProgress } from './store/progress'
 
@@ -54,5 +55,10 @@ export default function App() {
     </Header>
   )
 
-  return <Session key={current.id} discipline={current} header={header} />
+  return (
+    <>
+      <Session key={current.id} discipline={current} header={header} />
+      <BackdropHost />
+    </>
+  )
 }

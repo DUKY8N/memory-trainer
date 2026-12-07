@@ -1,0 +1,10 @@
+.root {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 240px;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}

@@ -1,0 +1,157 @@
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { MathUtils, type Group } from 'three'
+import { gridFor } from '@/lib/grid'
+import { cssToken } from '@/styles/token'
+
+const GAP = 0.08
+const TILT = -0.42
+const FILL_W = 0.86
+const FILL_H = 0.7
+const MAX_TILE = 0.24
+const WAVE_REST = 4
+const WAVE_DELAY = 1.5
+const WAVE_HOLD = 0.55
+const WAVE_STEP = 0.28
+const HOVER_HOLD = 0.9
+
+interface Colors {
+  face: string
+  ink: string
+  solved: string
+}
+
+const readColors = (): Colors => ({
+  face: cssToken('paper-face'),
+  ink: cssToken('ink'),
+  solved: cssToken('solved'),
+})
+
+function useColors(): Colors {
+  const [colors, setColors] = useState(readColors)
+  useEffect(() => {
+    const observer = new MutationObserver(() => setColors(readColors()))
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    })
+    return () => observer.disconnect()
+  }, [])
+  return colors
+}
+
+function Tiles({
+  count,
+  aspect,
+  back,
+  face,
+  instant,
+}: {
+  count: number
+  aspect: number
+  back: string
+  face: string
+  instant: boolean
+}) {
+  const root = useRef<Group>(null)
+  const hovered = useRef<number[]>([])
+  const viewport = useThree((s) => s.viewport)
+  const invalidate = useThree((s) => s.invalidate)
+  const clock = useThree((s) => s.clock)
+  const { cols, rows } = gridFor(count, aspect, viewport.width / viewport.height)
+  const stepX = aspect + GAP
+  const stepY = 1 + GAP
+  const scale = Math.min(
+    (viewport.width * FILL_W) / (cols * stepX - GAP),
+    (viewport.height * FILL_H) / (rows * stepY - GAP),
+    viewport.height * MAX_TILE,
+  )
+
+  useEffect(() => {
+    invalidate()
+  }, [count, aspect, back, face, cols, scale, invalidate])
+
+  useFrame(({ clock }, rawDelta) => {
+    const g = root.current
+    if (!g) return
+    const delta = Math.min(rawDelta, 0.05)
+    const now = clock.elapsedTime
+    const period = (cols + rows) * WAVE_STEP + WAVE_REST
+    g.children.forEach((tile, i) => {
+      const col = i % cols
+      const row = Math.floor(i / cols)
+      const x = (col - (cols - 1) / 2) * stepX
+      const y = ((rows - 1) / 2 - row) * stepY
+      const wave =
+        MathUtils.euclideanModulo(now - WAVE_DELAY - (col + row) * WAVE_STEP, period) < WAVE_HOLD
+      const held = now - (hovered.current[i] ?? -Infinity) < HOVER_HOLD
+      const turn = instant ? ((col + row * 2) % 5 === 0 ? Math.PI : 0) : wave || held ? Math.PI : 0
+      if (instant || !tile.userData.placed) {
+        tile.position.set(x, y, 0)
+        tile.rotation.y = instant ? turn : 0
+        tile.userData.placed = true
+      } else {
+        tile.position.x = MathUtils.damp(tile.position.x, x, 8, delta)
+        tile.position.y = MathUtils.damp(tile.position.y, y, 8, delta)
+        tile.rotation.y = MathUtils.damp(tile.rotation.y, turn, 6, delta)
+      }
+    })
+  })
+
+  const indexes = useMemo(() => Array.from({ length: count }, (_, i) => i), [count])
+
+  return (
+    <group rotation-x={TILT}>
+      <group ref={root} scale={scale}>
+        {indexes.map((i) => (
+          <group
+            key={i}
+            onPointerOver={() => {
+              hovered.current[i] = clock.elapsedTime
+            }}
+          >
+            <mesh>
+              <planeGeometry args={[aspect, 1]} />
+              <meshBasicMaterial color={face} toneMapped={false} />
+            </mesh>
+            <mesh rotation-y={Math.PI}>
+              <planeGeometry args={[aspect, 1]} />
+              <meshBasicMaterial color={back} toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+export default function Backdrop({
+  count,
+  aspect,
+  solved,
+  active,
+}: {
+  count: number
+  aspect: number
+  solved: boolean
+  active: boolean
+}) {
+  const colors = useColors()
+  const instant = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
+  return (
+    <Canvas
+      frameloop={!active ? 'never' : instant ? 'demand' : 'always'}
+      dpr={[1, 2]}
+      camera={{ fov: 35, position: [0, 0, 8] }}
+      gl={{ antialias: true, alpha: true }}
+    >
+      <Tiles
+        count={count}
+        aspect={aspect}
+        face={colors.face}
+        back={solved ? colors.solved : colors.ink}
+        instant={instant}
+      />
+    </Canvas>
+  )
+}

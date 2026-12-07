@@ -7,9 +7,11 @@ import { Toggle } from '@/components/Toggle'
 import { amount } from '@/features/disciplines/amount'
 import type { Discipline } from '@/features/disciplines/types'
 import { levelOf } from '@/lib/levels'
+import { cleared } from '@/lib/progress'
 import { toRun, type Settings } from '@/lib/settings'
 import { updateRecord, useProgress } from '@/store/progress'
 import { formatClock, formatMs } from '@/utils/formatTime'
+import { BackdropSlot } from './BackdropSlot'
 import { CustomFields } from './CustomFields'
 import { HelpButton } from './HelpButton'
 import { LevelPicker } from './LevelPicker'
@@ -97,6 +99,12 @@ export function SetupScreen({
           시작
         </Button>
       </Panel>
+
+      <BackdropSlot
+        count={run.count}
+        aspect={d.tile === 'card' ? 5 / 7 : d.wideCells ? 3 : 1}
+        solved={!custom && cleared(d.levels, bests, settings.level)}
+      />
     </Screen>
   )
 }
