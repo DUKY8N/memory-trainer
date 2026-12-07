@@ -24,13 +24,12 @@ export const int = (v: unknown, lo: number, hi: number, fallback: number) =>
 export const record = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
 
-export function normalizeSettings(levels: Level[], saved: unknown, unlocked: number): Settings {
+export function normalizeSettings(levels: Level[], saved: unknown, fallback = 1): Settings {
   const s = record(saved)
   const c = record(s.custom)
-  const open = clamp(unlocked, 1, levels.length)
   return {
     mode: s.mode === 'custom' ? 'custom' : 'level',
-    level: int(s.level, 1, open, open),
+    level: int(s.level, 1, levels.length, clamp(fallback, 1, levels.length)),
     custom: {
       count: int(c.count, 1, maxCount(levels), levelOf(levels, 1).count),
       memoSec: int(c.memoSec, 1, MAX_SEC, STANDARD_TIME.memoSec),

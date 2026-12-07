@@ -28,7 +28,7 @@ export function SetupScreen({
   header: ReactNode
   onStart: (settings: Settings) => void
 }) {
-  const { settings, unlocked, bests } = useProgress((p) => p.disciplines[d.id])
+  const { settings, bests } = useProgress((p) => p.disciplines[d.id])
   const setSettings = (next: Settings) => updateRecord(d.id, (r) => ({ ...r, settings: next }))
   const custom = settings.mode === 'custom'
   const run = toRun(d.levels, settings)
@@ -40,7 +40,7 @@ export function SetupScreen({
     { label: '회상', value: formatClock(run.recallSec * 1000) },
   ]
   if (!custom) {
-    if (pass !== null) pairs.push({ label: '통과', value: `${pass}${d.unit}` })
+    pairs.push({ label: '통과', value: `${pass}${d.unit}` })
     pairs.push(
       best
         ? {
@@ -80,7 +80,7 @@ export function SetupScreen({
           <LevelPicker
             discipline={d}
             level={settings.level}
-            unlocked={unlocked}
+            bests={bests}
             onChange={(level) => setSettings({ ...settings, level })}
           />
         )}

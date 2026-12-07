@@ -30,16 +30,23 @@
   color: var(--mt-ink-soft);
 }
 
+.level[data-solved] {
+  background: color-mix(in srgb, var(--mt-solved) 16%, var(--mt-paper-face));
+}
+
+.level[data-solved] svg {
+  color: var(--mt-solved);
+}
+
 .level[aria-pressed='true'] {
   background: var(--mt-ink);
   color: var(--mt-on-ink);
 }
 
-.level[aria-pressed='true'] .count {
-  color: var(--mt-on-ink-soft);
+.level[aria-pressed='true'] svg {
+  color: inherit;
 }
 
-.level:disabled,
-.level:disabled .count {
-  color: var(--mt-ink-off);
+.level[aria-pressed='true'] .count {
+  color: var(--mt-on-ink-soft);
 }

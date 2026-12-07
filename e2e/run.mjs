@@ -109,6 +109,7 @@ const levels = () =>
     const cells = [...document.querySelectorAll('[data-testid=level]')]
     return {
       open: cells.filter((c) => !c.disabled).length,
+      cleared: cells.filter((c) => c.querySelector('svg')).length,
       selected: cells.findIndex((c) => c.getAttribute('aria-pressed') === 'true') + 1,
     }
   })
@@ -145,12 +146,21 @@ async function section(name, fn) {
 
 await section('설정 화면', async () => {
   await open()
-  check('처음에는 레벨 1만 열려 있다', JSON.stringify(await levels()) === '{"open":1,"selected":1}')
-  check('레벨 칸에 제시 개수가 적혀 있다', (await text('[data-testid=level]')) === '1 8자리')
   check(
-    '잠긴 레벨에는 자물쇠가 붙는다',
-    (await page.$$eval('[data-testid=level]:disabled svg', (e) => e.length)) === 9,
+    '처음부터 모든 레벨이 열려 있고 통과 표시는 없다',
+    JSON.stringify(await levels()) === '{"open":10,"cleared":0,"selected":1}',
+    JSON.stringify(await levels()),
   )
+  check('레벨 칸에 제시 개수가 적혀 있다', (await text('[data-testid=level]')) === '1 8자리')
+  await page.click('[data-testid=level]:nth-child(5)')
+  await begin()
+  check(
+    '앞 레벨을 건너뛰고 레벨 5를 바로 시작할 수 있다',
+    (await memoEntries()).join('').length === 30,
+  )
+  await click('그만두기')
+  await page.waitForSelector('[data-screen=setup]')
+  await page.click('[data-testid=level]:nth-child(1)')
   check(
     '이번 판에 조건이 요약돼 있다',
     (await text('[data-testid=panel]')) ===
@@ -263,7 +273,7 @@ await section('숫자: 암기 키, 회상 편집, 레벨', async () => {
 
   await click('처음으로')
   await page.waitForSelector('[data-screen=setup]')
-  check('미달이면 레벨 2는 잠겨 있다', (await levels()).open === 1)
+  check('미달이면 통과 표시가 붙지 않는다', (await levels()).cleared === 0)
 
   await begin()
   const fresh = (await memoEntries()).join('')
@@ -281,12 +291,34 @@ await section('숫자: 암기 키, 회상 편집, 레벨', async () => {
   await click('그만두기')
   await page.waitForSelector('[data-screen=setup]')
   check(
-    '설정으로 돌아오면 레벨 2가 열리고 골라져 있다',
-    JSON.stringify(await levels()) === '{"open":2,"selected":2}',
+    '설정으로 돌아오면 레벨 1에 통과 표시가 붙고 레벨 2가 골라져 있다',
+    JSON.stringify(await levels()) === '{"open":10,"cleared":1,"selected":2}' &&
+      (await page.$eval('[data-testid=level]:nth-child(1)', (e) =>
+        e.getAttribute('aria-label'),
+      )) === '레벨 1, 8자리, 통과',
+    JSON.stringify(await levels()),
+  )
+  check(
+    '통과한 칸은 고르지 않았을 때 solved 색으로 구분된다',
+    await page.$eval('[data-testid=level]:nth-child(1)', (e) => {
+      const solved = getComputedStyle(document.documentElement).getPropertyValue('--mt-solved')
+      const probe = document.body.appendChild(document.createElement('i'))
+      probe.style.color = solved
+      const want = getComputedStyle(probe).color
+      probe.remove()
+      const plain = document.querySelector('[data-testid=level]:nth-child(3)')
+      return (
+        getComputedStyle(e.querySelector('svg')).color === want &&
+        getComputedStyle(e).backgroundColor !== getComputedStyle(plain).backgroundColor
+      )
+    }),
   )
   await page.reload()
   await page.waitForSelector('[data-screen=setup]')
-  check('새로고침 뒤에도 유지된다', JSON.stringify(await levels()) === '{"open":2,"selected":2}')
+  check(
+    '새로고침 뒤에도 유지된다',
+    JSON.stringify(await levels()) === '{"open":10,"cleared":1,"selected":2}',
+  )
   await page.click('[data-testid=level]:nth-child(1)')
   check(
     '기록을 세운 레벨을 고르면 이번 판에 최고 기록이 나온다',
@@ -294,8 +326,11 @@ await section('숫자: 암기 키, 회상 편집, 레벨', async () => {
     await text('[data-testid=panel]'),
   )
   check(
-    '통과한 레벨에 따로 표식은 없다',
-    (await page.$$eval('[data-testid=level]:not(:disabled) svg', (e) => e.length)) === 0,
+    '통과 표시는 고른 칸에서 칸의 글자색을 따른다',
+    await page.$eval('[data-testid=level]:nth-child(1)', (e) => {
+      const icon = getComputedStyle(e.querySelector('svg')).color
+      return icon === getComputedStyle(e).color && icon !== getComputedStyle(e).backgroundColor
+    }),
   )
 })
 
@@ -463,7 +498,7 @@ await section('커스텀 모드', async () => {
   const saved = await stored()
   check(
     '커스텀 결과는 레벨과 최고 기록에 남지 않는다',
-    saved.disciplines.numbers.unlocked === 1 &&
+    saved.disciplines.numbers.settings.level === 1 &&
       Object.keys(saved.disciplines.numbers.bests).length === 0,
     JSON.stringify(saved.disciplines.numbers),
   )
@@ -480,7 +515,6 @@ await section('저장돼 있던 데이터', async () => {
     theme: 'dark',
     disciplines: {
       words: {
-        unlocked: 3,
         bests: { 2: { correct: 9, total: 10, memoMs: 41000, at: 1 } },
         settings: {
           mode: 'custom',
@@ -488,7 +522,7 @@ await section('저장돼 있던 데이터', async () => {
           custom: { count: 12, memoSec: 30, recallSec: 90, autoSec: 0 },
         },
       },
-      numbers: { unlocked: 2 },
+      numbers: { unlocked: 2, bests: { 1: { correct: 8, total: 8, memoMs: 20000, at: 1 } } },
     },
   })
   check(
@@ -504,19 +538,27 @@ await section('저장돼 있던 데이터', async () => {
   )
   await click('레벨')
   await sleep(200)
-  check('레벨과 열린 범위도 그대로', JSON.stringify(await levels()) === '{"open":3,"selected":2}')
+  check(
+    '고른 레벨이 그대로이고 통과한 레벨에 표시가 붙는다',
+    JSON.stringify(await levels()) === '{"open":10,"cleared":1,"selected":2}',
+    JSON.stringify(await levels()),
+  )
   check(
     '최고 기록이 그 레벨에 나온다',
     (await text('[data-testid=panel]')).includes('9/10 · 0:41.0'),
     await text('[data-testid=panel]'),
   )
   await tab('숫자')
-  check('다른 종목의 열린 레벨도 그대로', (await levels()).open === 2)
+  check(
+    '잠금이 있던 때의 저장도 읽고, 통과하지 않은 첫 레벨을 고른다',
+    JSON.stringify(await levels()) === '{"open":10,"cleared":1,"selected":2}',
+    JSON.stringify(await levels()),
+  )
 })
 
 await section('좁은 화면', async () => {
   await open(
-    { last: 'cards', disciplines: { cards: { unlocked: 10 } } },
+    { last: 'cards', disciplines: { cards: { settings: { level: 10 } } } },
     { width: 390, height: 780, deviceScaleFactor: 2 },
   )
   check('설정 화면이 가로로 넘치지 않는다', !(await overflow()))

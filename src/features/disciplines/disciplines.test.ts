@@ -28,10 +28,9 @@ describe('레벨 표', () => {
       expect(levels).toHaveLength(MAX_LEVEL)
       levels.forEach((l, i) => {
         if (i > 0) expect(l.count).toBeGreaterThan(levels[i - 1].count)
-        if (i < 9) expect(l.pass).toBeGreaterThan(0)
-        if (l.pass !== null) expect(l.pass).toBeLessThanOrEqual(l.count)
+        expect(l.pass).toBeGreaterThan(0)
+        expect(l.pass).toBeLessThanOrEqual(l.count)
       })
-      expect(levels[9].pass).toBeNull()
     }
   })
 })

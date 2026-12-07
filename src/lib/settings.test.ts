@@ -8,7 +8,7 @@ const IMAGES = allCorrect([6, 8, 10, 12, 14, 16, 18, 22, 26, 30])
 const WORDS = allCorrect([6, 10, 14, 18, 22, 26, 30, 35, 42, 50])
 
 describe('settings', () => {
-  it('저장된 값이 없으면 가장 높은 열린 레벨과 표준 시간으로 시작한다', () => {
+  it('저장된 값이 없으면 넘겨받은 레벨과 표준 시간으로 시작한다', () => {
     const s = normalizeSettings(NUMBERS, undefined, 3)
     expect(s).toEqual({
       mode: 'level',
@@ -17,17 +17,15 @@ describe('settings', () => {
     })
   })
 
-  it('열리지 않은 레벨과 범위를 벗어난 값은 범위 안으로 맞춘다', () => {
-    const s = normalizeSettings(
-      CARDS,
-      {
-        mode: 'custom',
-        level: 9,
-        custom: { count: 999, memoSec: 0, recallSec: 99999, autoSec: -5 },
-      },
-      2,
-    )
-    expect(s.level).toBe(2)
+  it('어느 레벨이든 고를 수 있고, 범위를 벗어난 값은 범위 안으로 맞춘다', () => {
+    const s = normalizeSettings(CARDS, {
+      mode: 'custom',
+      level: 9,
+      custom: { count: 999, memoSec: 0, recallSec: 99999, autoSec: -5 },
+    })
+    expect(s.level).toBe(9)
+    expect(normalizeSettings(CARDS, { level: 99 }).level).toBe(10)
+    expect(normalizeSettings(CARDS, undefined, 99).level).toBe(10)
     expect(s.custom).toEqual({ count: 52, memoSec: 1, recallSec: 3600, autoSec: 0 })
   })
 

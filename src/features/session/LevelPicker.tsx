@@ -1,25 +1,27 @@
-import { Lock } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { Discipline } from '@/features/disciplines/types'
+import { cleared } from '@/lib/progress'
+import type { Best } from '@/lib/scoring'
 import styles from './LevelPicker.module.css'
 
 export function LevelPicker({
   discipline: d,
   level,
-  unlocked,
+  bests,
   onChange,
 }: {
   discipline: Discipline
   level: number
-  unlocked: number
+  bests: Record<number, Best>
   onChange: (level: number) => void
 }) {
-  const partial = d.levels.some((l) => l.pass !== null && l.pass < l.count)
+  const partial = d.levels.some((l) => l.pass < l.count)
   return (
     <>
       <div className={styles.root}>
         {d.levels.map((l, i) => {
           const n = i + 1
-          const locked = n > unlocked
+          const done = cleared(d.levels, bests, n)
           return (
             <button
               type="button"
@@ -27,13 +29,13 @@ export function LevelPicker({
               className={styles.level}
               data-testid="level"
               aria-pressed={n === level}
-              aria-label={`레벨 ${n}, ${l.count}${d.unit}${locked ? ', 잠김' : n < unlocked ? ', 통과' : ''}`}
-              disabled={locked}
+              data-solved={done || undefined}
+              aria-label={`레벨 ${n}, ${l.count}${d.unit}${done ? ', 통과' : ''}`}
               onClick={() => onChange(n)}
             >
               <span className={styles.number}>
                 {n}
-                {locked && <Lock size={11} strokeWidth={2} aria-hidden="true" />}
+                {done && <Check size={11} strokeWidth={2} aria-hidden="true" />}
               </span>
               <span className={styles.count}>
                 {l.count}
@@ -43,7 +45,7 @@ export function LevelPicker({
           )
         })}
       </div>
-      <p className="note">{partial ? '2/3 이상 맞히면' : '전부 맞히면'} 다음 레벨이 열립니다.</p>
+      <p className="note">{partial ? '2/3 이상 맞히면' : '전부 맞히면'} 통과입니다.</p>
     </>
   )
 }

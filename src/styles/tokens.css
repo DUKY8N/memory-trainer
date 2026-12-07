@@ -9,6 +9,7 @@
   --mt-on-ink-soft: #cfc7ae;
 
   --mt-accent: #9c3120;
+  --mt-solved: #8a6a1c;
 
   --mt-card-paper: #f6f1df;
   --mt-card-shade: #ddd3b6;
@@ -75,6 +76,7 @@
   --mt-on-ink: #1f2636;
   --mt-on-ink-soft: #4a4d57;
   --mt-accent: #e58a6b;
+  --mt-solved: #d9b65c;
 
   color-scheme: dark;
 }

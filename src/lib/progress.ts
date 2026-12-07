@@ -9,7 +9,6 @@ export interface Outcome {
 
 export interface DisciplineRecord {
   settings: Settings
-  unlocked: number
   bests: Record<number, Best>
 }
 
@@ -34,15 +33,24 @@ const best = (v: unknown): Best | undefined => {
     : undefined
 }
 
+export function cleared(levels: Level[], bests: Record<number, Best>, level: number): boolean {
+  const b = bests[level]
+  return !!b && passes(levelOf(levels, level), b.correct)
+}
+
+function firstOpen(levels: Level[], bests: Record<number, Best>): number {
+  const i = levels.findIndex((_, i) => !cleared(levels, bests, i + 1))
+  return i < 0 ? levels.length : i + 1
+}
+
 function sanitize(levels: Level[], raw: unknown): DisciplineRecord {
   const r = record(raw)
-  const unlocked = int(r.unlocked, 1, MAX_LEVEL, 1)
   const bests: Record<number, Best> = {}
   for (const [level, value] of Object.entries(record(r.bests))) {
     const b = best(value)
     if (b && Number(level) >= 1 && Number(level) <= MAX_LEVEL) bests[Number(level)] = b
   }
-  return { unlocked, settings: normalizeSettings(levels, r.settings, unlocked), bests }
+  return { settings: normalizeSettings(levels, r.settings, firstOpen(levels, bests)), bests }
 }
 
 export function restore(raw: unknown, catalog: Catalog): Progress {
@@ -70,7 +78,6 @@ export function settle(
   return {
     outcome: { passed, newBest },
     record: {
-      unlocked: passed ? Math.max(rec.unlocked, up) : rec.unlocked,
       settings:
         passed && rec.settings.level === played.level
           ? { ...rec.settings, level: up }

@@ -22,7 +22,7 @@ export const words: Discipline = {
     { count: 30, pass: 20 },
     { count: 35, pass: 24 },
     { count: 42, pass: 28 },
-    { count: 50, pass: null },
+    { count: 50, pass: 34 },
   ],
   recallKeys: [
     ['Enter', '다음 단어'],
