@@ -49,6 +49,7 @@ function useColors(): Colors {
 function Tiles({
   count,
   aspect,
+  fixedCols,
   mode,
   back,
   right,
@@ -57,6 +58,7 @@ function Tiles({
 }: {
   count: number
   aspect: number
+  fixedCols?: number
   mode: BackdropMode
   back: string
   right: string
@@ -69,7 +71,9 @@ function Tiles({
   const viewport = useThree((s) => s.viewport)
   const invalidate = useThree((s) => s.invalidate)
   const clock = useThree((s) => s.clock)
-  const { cols, rows } = gridFor(count, aspect, viewport.width / viewport.height)
+  const auto = gridFor(count, aspect, viewport.width / viewport.height)
+  const cols = fixedCols ?? auto.cols
+  const rows = Math.ceil(count / cols)
   const stepX = aspect + GAP
   const stepY = 1 + GAP
   const scale = Math.min(
@@ -164,6 +168,7 @@ function Tiles({
 export default function Backdrop({
   count,
   aspect,
+  cols,
   mode,
   active,
 }: BackdropView & { active: boolean }) {
@@ -179,6 +184,7 @@ export default function Backdrop({
       <Tiles
         count={count}
         aspect={aspect}
+        fixedCols={cols}
         mode={mode}
         face={colors.face}
         back={mode.kind === 'idle' && mode.solved ? colors.solved : colors.ink}

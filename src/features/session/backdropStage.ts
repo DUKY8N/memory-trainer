@@ -10,6 +10,7 @@ export type BackdropMode =
 export interface BackdropView {
   count: number
   aspect: number
+  cols?: number
   mode: BackdropMode
 }
 

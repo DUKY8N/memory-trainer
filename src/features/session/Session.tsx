@@ -1,7 +1,7 @@
 import { useMemo, useReducer, type ReactNode } from 'react'
 import { amount } from '@/features/disciplines/amount'
 import type { Discipline } from '@/features/disciplines/types'
-import { PREP_SEC } from '@/lib/constants'
+import { PREP_HOLD_SEC, PREP_SEC } from '@/lib/constants'
 import { MAX_LEVEL, levelOf } from '@/lib/levels'
 import { settle } from '@/lib/progress'
 import { scoreAnswer } from '@/lib/scoring'
@@ -61,6 +61,7 @@ export function Session({ discipline: d, header }: { discipline: Discipline; hea
           step={preparing ? '준비' : '암기'}
           startedAt={state.startedAt}
           limitSec={preparing ? PREP_SEC : state.run.memoSec}
+          holdSec={preparing ? PREP_HOLD_SEC : 0}
           onQuit={quit}
           onDone={preparing ? () => dispatch({ type: 'prepareDone', now: now() }) : finishMemorize}
         >

@@ -7,6 +7,7 @@ import { hideBackdrop, ROOMY, showBackdrop, stage, WIDE, type BackdropView } fro
 export function BackdropSlot({
   count,
   aspect,
+  cols,
   mode,
   variant,
 }: BackdropView & { variant: 'fill' | 'cover' | 'band' }) {
@@ -24,8 +25,8 @@ export function BackdropSlot({
   }, [fits])
 
   useLayoutEffect(() => {
-    if (fits) showBackdrop({ count, aspect, mode })
-  }, [fits, count, aspect, mode])
+    if (fits) showBackdrop({ count, aspect, cols, mode })
+  }, [fits, count, aspect, cols, mode])
 
   if (!fits) return null
   return (

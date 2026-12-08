@@ -6,7 +6,7 @@ import type { Discipline } from '@/features/disciplines/types'
 import { useElapsed } from '@/hooks/useElapsed'
 import { formatClock } from '@/utils/formatTime'
 import { BackdropSlot } from './BackdropSlot'
-import { tileAspect, type BackdropMode } from './backdropStage'
+import type { BackdropMode } from './backdropStage'
 import { Clock } from './Clock'
 import { RunHeader, type Step } from './RunHeader'
 import styles from './RunScreen.module.css'
@@ -16,6 +16,7 @@ export function RunScreen({
   step,
   startedAt,
   limitSec,
+  holdSec = 0,
   onQuit,
   onDone,
   children,
@@ -24,12 +25,13 @@ export function RunScreen({
   step: '준비' | Exclude<Step, '결과'>
   startedAt: number
   limitSec: number
+  holdSec?: number
   onQuit: () => void
   onDone: () => void
   children: ReactNode
 }) {
-  const elapsedMs = useElapsed(startedAt, limitSec, onDone)
   const limited = limitSec > 0
+  const elapsedMs = useElapsed(startedAt, limited ? limitSec + holdSec : 0, onDone)
   const remainingMs = limitSec * 1000 - elapsedMs
   const preparing = step === '준비'
   const countdown = useMemo<BackdropMode>(() => ({ kind: 'countdown', startedAt }), [startedAt])
@@ -81,7 +83,7 @@ export function RunScreen({
       <div className={styles.body}>
         <div className={preparing ? styles.hidden : undefined}>{children}</div>
         {preparing && (
-          <BackdropSlot count={limitSec} aspect={tileAspect(d)} mode={countdown} variant="cover" />
+          <BackdropSlot count={limitSec} aspect={1} cols={5} mode={countdown} variant="cover" />
         )}
       </div>
     </Screen>

@@ -245,6 +245,19 @@ await section('준비 시간', async () => {
     '훈련 중에 로고를 누르면 시작 화면으로 돌아간다',
     !!(await page.waitForSelector('[data-screen=setup]')),
   )
+  await click('시작')
+  await page.waitForSelector('[data-screen=prepare]')
+  const t0 = Date.now()
+  await sleep(20500)
+  check(
+    '준비 시간이 0이 되어도 잠깐 머문다',
+    (await page.$('[data-screen=prepare]')) !== null &&
+      (await text('[data-testid=panel]')).startsWith('암기 시작까지 0:00'),
+    await text('[data-testid=panel]').catch(() => '화면이 이미 넘어감'),
+  )
+  await page.waitForSelector('[data-screen=run]', { timeout: 3000 })
+  const waited = (Date.now() - t0) / 1000
+  check('1초 머문 뒤 암기로 넘어간다', waited > 20.8 && waited < 22, `${waited}초`)
 })
 
 await section('숫자: 암기 키, 회상 편집, 레벨', async () => {
