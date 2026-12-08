@@ -108,6 +108,7 @@ export default function CardStorm({ onDone }: { onDone: () => void }) {
   return (
     <div className={styles.root} data-testid="storm" aria-hidden="true">
       <Canvas
+        style={{ pointerEvents: 'none' }}
         dpr={[1, 2]}
         camera={{ fov: 35, position: [0, 0, CAMERA_Z] }}
         gl={{ antialias: true, alpha: true }}

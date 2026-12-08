@@ -199,6 +199,13 @@ await section('설정 화면', async () => {
     '시작 화면 로고를 다섯 번 누르면 카드가 쏟아진다',
     !!(await page.waitForSelector('[data-testid=storm] canvas')),
   )
+  check(
+    '카드가 쏟아지는 동안에도 뒤의 화면을 누를 수 있다',
+    await page.evaluate(
+      () =>
+        !document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('[data-testid=storm]'),
+    ),
+  )
   await page.waitForSelector('[data-testid=storm]', { hidden: true })
   check('카드가 다 떨어지면 사라진다', !(await page.$('[data-testid=storm]')))
   check('설명은 처음에는 보이지 않는다', !(await page.$('dialog[open]')))
