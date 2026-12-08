@@ -4,6 +4,8 @@ import { Group } from '@/components/Group'
 import { Panel, type Pair } from '@/components/Panel'
 import { Screen } from '@/components/Screen'
 import type { Discipline } from '@/features/disciplines/types'
+import { STANDARD_TIME } from '@/lib/constants'
+import type { Level } from '@/lib/levels'
 import type { Score } from '@/lib/scoring'
 import { cx } from '@/utils/cx'
 import { formatMs } from '@/utils/formatTime'
@@ -24,6 +26,7 @@ export function ResultScreen({
   pass,
   passed,
   newBest,
+  next,
   onNext,
   onNew,
   onSetup,
@@ -38,6 +41,7 @@ export function ResultScreen({
   pass: number | null
   passed: boolean
   newBest: boolean
+  next?: Level
   onNext?: () => void
   onNew: () => void
   onSetup: () => void
@@ -46,18 +50,24 @@ export function ResultScreen({
     pass === null
       ? undefined
       : passed
-        ? '통과했습니다.'
+        ? next
+          ? `통과했습니다. 다음 레벨에서는 같은 ${STANDARD_TIME.memoSec}초에 ${next.count}${d.unit}, 지금보다 ${next.count - score.total}${d.unit} 더 외웁니다.${
+              next.pass < next.count ? ` ${next.pass}${d.unit} 이상 맞히면 통과입니다.` : ''
+            }`
+          : '통과했습니다.'
         : `${pass}${d.unit} 이상 맞히면 통과입니다.`
   const reveal = useMemo<BackdropMode>(
     () => ({ kind: 'result', marks: score.marks }),
     [score.marks],
   )
-  const pairs: Pair[] = [
-    { label: '암기', value: formatMs(memoMs) },
-    { label: '회상', value: formatMs(recallMs) },
-  ]
+  const pairs: Pair[] = []
   if (pass !== null) pairs.push({ label: '판정', value: passed ? '통과' : '미달' })
   if (newBest) pairs.push({ label: '최고 기록', value: '새 기록', tone: 'record' })
+  pairs.push(
+    { label: '암기', value: formatMs(memoMs) },
+    { label: '회상', value: formatMs(recallMs) },
+  )
+  if (next) pairs.push({ label: '다음 레벨', value: `${score.total} → ${next.count}${d.unit}` })
 
   const key = (id: string) => (d.KeyView ? <d.KeyView id={id} /> : id)
 

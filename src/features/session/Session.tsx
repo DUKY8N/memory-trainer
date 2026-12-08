@@ -97,6 +97,7 @@ export function Session({ discipline: d, header }: { discipline: Discipline; hea
     case 'result': {
       const level = played.mode === 'level'
       const passed = state.outcome?.passed ?? false
+      const hasNext = passed && played.level < MAX_LEVEL
       return (
         <ResultScreen
           discipline={d}
@@ -109,11 +110,8 @@ export function Session({ discipline: d, header }: { discipline: Discipline; hea
           pass={level ? levelOf(d.levels, played.level).pass : null}
           passed={passed}
           newBest={state.outcome?.newBest ?? false}
-          onNext={
-            passed && played.level < MAX_LEVEL
-              ? () => start({ ...played, level: played.level + 1 })
-              : undefined
-          }
+          next={hasNext ? levelOf(d.levels, played.level + 1) : undefined}
+          onNext={hasNext ? () => start({ ...played, level: played.level + 1 }) : undefined}
           onNew={() => start(played)}
           onSetup={quit}
         />

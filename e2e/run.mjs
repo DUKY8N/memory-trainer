@@ -329,6 +329,17 @@ await section('숫자: 암기 키, 회상 편집, 레벨', async () => {
     r.meta.includes('통과') && r.meta.includes('새 기록') && r.next,
     JSON.stringify(r),
   )
+  const intro = await page.$eval('[data-screen=result] h1 ~ p', (e) => ({
+    text: e.textContent,
+    lines: Math.round(
+      e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight),
+    ),
+  }))
+  check(
+    '통과 문구는 다음 레벨 안내까지 한 줄',
+    intro.text.includes('다음 레벨에서는') && intro.lines === 1,
+    JSON.stringify(intro),
+  )
   await begin('다음 레벨')
   check('다음 레벨은 12자리', (await memoEntries()).join('').length === 12)
   await click('그만두기')
