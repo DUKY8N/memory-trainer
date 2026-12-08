@@ -10,16 +10,17 @@ import { useBurst } from './hooks/useBurst'
 import { update, useProgress } from './store/progress'
 
 const CardStorm = lazy(() => import('./features/storm/CardStorm'))
-const STORM_TAPS = 5
+const STORM_TAPS = 3
 const STORM_GAP_MS = 1000
 
 export default function App() {
   const last = useProgress((p) => p.last)
   const dark = useProgress((p) => p.theme === 'dark')
-  const [storm, setStorm] = useState(false)
-  const tapLogo = useBurst(STORM_TAPS, STORM_GAP_MS, () => {
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setStorm(true)
+  const [storm, setStorm] = useState(0)
+  const burst = useBurst(STORM_TAPS, STORM_GAP_MS, () => {
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setStorm(1)
   })
+  const tapLogo = () => (storm ? setStorm((n) => n + 1) : burst())
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
@@ -69,9 +70,9 @@ export default function App() {
     <>
       <Session key={current.id} discipline={current} header={header} />
       <BackdropHost />
-      {storm && (
+      {storm > 0 && (
         <Suspense fallback={null}>
-          <CardStorm onDone={() => setStorm(false)} />
+          <CardStorm bursts={storm} onDone={() => setStorm(0)} />
         </Suspense>
       )}
     </>

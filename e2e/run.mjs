@@ -194,9 +194,9 @@ await section('설정 화면', async () => {
       (await text('[data-testid=logo]')) === 'Memory Trainer',
     await text('[data-testid=logo]'),
   )
-  for (let i = 0; i < 5; i++) await page.click('[data-testid=logo]')
+  for (let i = 0; i < 3; i++) await page.click('[data-testid=logo]')
   check(
-    '시작 화면 로고를 다섯 번 누르면 카드가 쏟아진다',
+    '시작 화면 로고를 세 번 누르면 카드가 쏟아진다',
     !!(await page.waitForSelector('[data-testid=storm] canvas')),
   )
   check(
