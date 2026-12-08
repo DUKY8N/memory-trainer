@@ -614,6 +614,23 @@ await section('좁은 화면', async () => {
   check('52장 회상 화면이 넘치지 않는다', !(await overflow()))
 })
 
+await section('좁은 화면: 긴 암기 목록', async () => {
+  await open(
+    { last: 'numbers', disciplines: { numbers: { settings: { level: 10 } } } },
+    { width: 390, height: 780, deviceScaleFactor: 2 },
+  )
+  await begin()
+  const navTop = () =>
+    page.$eval('[data-testid=memo-position]', (e) => Math.round(e.getBoundingClientRect().top))
+  const before = await navTop()
+  await key('ArrowRight', 38)
+  await sleep(200)
+  check(
+    '끝까지 넘겨도 화면은 스크롤되지 않고 넘김 버튼이 제자리에 있다',
+    (await page.evaluate(() => Math.round(scrollY))) === 0 && (await navTop()) === before,
+  )
+})
+
 await browser.close()
 server.kill()
 console.log(

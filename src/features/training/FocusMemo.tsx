@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { cx } from '@/utils/cx'
 import styles from './FocusMemo.module.css'
 import { MemoNav } from './MemoNav'
@@ -20,11 +19,6 @@ export function FocusMemo({
   onDone: () => void
 }) {
   const [cursor, setCursor] = useCursor(entries.length, { active, autoSec, onDone })
-  const currentRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    if (active) currentRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [active, cursor])
 
   return (
     <div className={styles.root} data-testid="memo">
@@ -39,7 +33,6 @@ export function FocusMemo({
           <li key={i}>
             <button
               type="button"
-              ref={i === cursor ? currentRef : undefined}
               className={styles.item}
               aria-current={i === cursor ? 'true' : undefined}
               data-seen={i < cursor || undefined}
