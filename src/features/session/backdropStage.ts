@@ -5,7 +5,7 @@ import type { Mark } from '@/lib/scoring'
 export type BackdropMode =
   | { kind: 'idle'; solved: boolean }
   | { kind: 'countdown'; startedAt: number }
-  | { kind: 'result'; marks: Mark[] }
+  | { kind: 'result'; marks: Mark[]; passed: boolean }
 
 export interface BackdropView {
   count: number

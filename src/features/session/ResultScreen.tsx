@@ -57,8 +57,8 @@ export function ResultScreen({
           : '통과했습니다.'
         : `${pass}${d.unit} 이상 맞히면 통과입니다.`
   const reveal = useMemo<BackdropMode>(
-    () => ({ kind: 'result', marks: score.marks }),
-    [score.marks],
+    () => ({ kind: 'result', marks: score.marks, passed }),
+    [score.marks, passed],
   )
   const pairs: Pair[] = []
   if (pass !== null) pairs.push({ label: '판정', value: passed ? '통과' : '미달' })

@@ -1,6 +1,6 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { MathUtils, type Group } from 'three'
+import { Color, MathUtils, type Group, type MeshBasicMaterial } from 'three'
 import { gridFor } from '@/lib/grid'
 import { cssToken } from '@/styles/token'
 import type { BackdropMode, BackdropView } from './backdropStage'
@@ -20,8 +20,16 @@ const GRADE_STEP = 0.07
 const GRADE_SPAN = 2.2
 const POP = 0.5
 const POP_HOLD = 0.18
+const SHEEN_DELAY = 0.7
+const SHEEN_STEP = 0.05
+const SHEEN_ROW = 0.4
+const SHEEN_SPAN = 0.5
+const SHEEN_GAP = 1
+const SHEEN_PASSES = 2
+const SHEEN_GAIN = 0.9
 
 const seconds = () => performance.now() / 1000
+const bump = (p: number) => (p <= 0 || p >= 1 ? 0 : Math.sin(p * Math.PI))
 
 interface Colors {
   face: string
@@ -71,6 +79,8 @@ function Tiles({
 }) {
   const root = useRef<Group>(null)
   const hovered = useRef<number[]>([])
+  const backs = useRef<(MeshBasicMaterial | null)[]>([])
+  const rightColor = useMemo(() => new Color(right), [right])
   const began = useRef(0)
   const viewport = useThree((s) => s.viewport)
   const invalidate = useThree((s) => s.invalidate)
@@ -107,6 +117,7 @@ function Tiles({
     const since = now - began.current
     const period = (cols + rows) * WAVE_STEP + WAVE_REST
     const gradeStep = Math.min(GRADE_STEP, GRADE_SPAN / count)
+    const sheenAt = GRADE_DELAY + count * gradeStep + SHEEN_DELAY
     const passedSec =
       mode.kind === 'countdown' ? Math.floor((performance.now() - mode.startedAt) / 1000) : 0
 
@@ -123,6 +134,13 @@ function Tiles({
         const at = GRADE_DELAY + i * gradeStep
         flipped = mode.marks[i] !== 'empty' && (instant || since > at)
         if (!instant && since > at && since - at < POP_HOLD) pop = POP
+        const lit = backs.current[i]
+        if (lit && !instant && mode.passed && mode.marks[i] === 'correct') {
+          const local = since - sheenAt - (col + row * SHEEN_ROW) * SHEEN_STEP
+          let glow = 0
+          for (let p = 0; p < SHEEN_PASSES; p++) glow += bump((local - p * SHEEN_GAP) / SHEEN_SPAN)
+          lit.color.copy(rightColor).multiplyScalar(1 + glow * SHEEN_GAIN)
+        }
       } else if (instant) {
         flipped = (col + row * 2) % 5 === 0
       } else {
@@ -163,6 +181,9 @@ function Tiles({
             <mesh rotation-y={Math.PI}>
               <planeGeometry args={[aspect, 1]} />
               <meshBasicMaterial
+                ref={(m) => {
+                  backs.current[i] = m
+                }}
                 color={mode.kind === 'result' && mode.marks[i] === 'correct' ? right : back}
                 toneMapped={false}
               />
