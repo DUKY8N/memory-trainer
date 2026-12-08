@@ -84,11 +84,11 @@ export function ResultScreen({
         </Button>
         {onNext && (
           <Button size="large" onClick={onNew}>
-            새 문제
+            다시하기
           </Button>
         )}
         <Button variant="primary" onClick={onNext ?? onNew} autoFocus>
-          {onNext ? '다음 레벨' : '새 문제'}
+          {onNext ? '다음 레벨' : '다시하기'}
         </Button>
       </Panel>
 

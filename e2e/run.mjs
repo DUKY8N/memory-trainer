@@ -546,7 +546,7 @@ await section('커스텀 모드', async () => {
   check(
     '결과에 커스텀으로 표시되고 판정·기록이 없다',
     (await text('[data-testid=panel]')) ===
-      '커스텀 · 숫자 10자리 0 / 10자리 암기 0:04.0 회상 0:03.0 처음으로 새 문제',
+      '커스텀 · 숫자 10자리 0 / 10자리 암기 0:04.0 회상 0:03.0 처음으로 다시하기',
     await text('[data-testid=panel]'),
   )
   const saved = await stored()
