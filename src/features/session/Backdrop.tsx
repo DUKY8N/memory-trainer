@@ -21,6 +21,8 @@ const GRADE_SPAN = 2.2
 const POP = 0.5
 const POP_HOLD = 0.18
 
+const seconds = () => performance.now() / 1000
+
 interface Colors {
   face: string
   ink: string
@@ -50,6 +52,7 @@ function Tiles({
   count,
   aspect,
   fixedCols,
+  room,
   mode,
   back,
   right,
@@ -59,6 +62,7 @@ function Tiles({
   count: number
   aspect: number
   fixedCols?: number
+  room?: number
   mode: BackdropMode
   back: string
   right: string
@@ -70,21 +74,22 @@ function Tiles({
   const began = useRef(0)
   const viewport = useThree((s) => s.viewport)
   const invalidate = useThree((s) => s.invalidate)
-  const clock = useThree((s) => s.clock)
-  const auto = gridFor(count, aspect, viewport.width / viewport.height)
+  const canvasHeight = useThree((s) => s.size.height)
+  const height = viewport.height * (room ? Math.min(1, room / canvasHeight) : 1)
+  const auto = gridFor(count, aspect, viewport.width / height)
   const cols = fixedCols ?? auto.cols
   const rows = Math.ceil(count / cols)
   const stepX = aspect + GAP
   const stepY = 1 + GAP
   const scale = Math.min(
     (viewport.width * FILL_W) / (cols * stepX - GAP),
-    (viewport.height * FILL_H) / (rows * stepY - GAP),
-    viewport.height * MAX_TILE,
+    (height * FILL_H) / (rows * stepY - GAP),
+    height * MAX_TILE,
   )
 
   useLayoutEffect(() => {
-    began.current = clock.elapsedTime
-  }, [mode, clock])
+    began.current = seconds()
+  }, [mode])
 
   useEffect(() => {
     invalidate()
@@ -94,7 +99,11 @@ function Tiles({
     const g = root.current
     if (!g) return
     const delta = Math.min(rawDelta, 0.05)
-    const now = clock.elapsedTime
+    const now = seconds()
+    g.scale.setScalar(
+      instant || !g.userData.sized ? scale : MathUtils.damp(g.scale.x, scale, 8, delta),
+    )
+    g.userData.sized = true
     const since = now - began.current
     const period = (cols + rows) * WAVE_STEP + WAVE_REST
     const gradeStep = Math.min(GRADE_STEP, GRADE_SPAN / count)
@@ -139,12 +148,12 @@ function Tiles({
 
   return (
     <group rotation-x={TILT}>
-      <group ref={root} scale={scale}>
+      <group ref={root}>
         {indexes.map((i) => (
           <group
             key={i}
             onPointerOver={() => {
-              hovered.current[i] = clock.elapsedTime
+              hovered.current[i] = seconds()
             }}
           >
             <mesh>
@@ -169,6 +178,7 @@ export default function Backdrop({
   count,
   aspect,
   cols,
+  room,
   mode,
   active,
 }: BackdropView & { active: boolean }) {
@@ -185,6 +195,7 @@ export default function Backdrop({
         count={count}
         aspect={aspect}
         fixedCols={cols}
+        room={room}
         mode={mode}
         face={colors.face}
         back={mode.kind === 'idle' && mode.solved ? colors.solved : colors.ink}

@@ -6,7 +6,7 @@ import type { Discipline } from '@/features/disciplines/types'
 import { useElapsed } from '@/hooks/useElapsed'
 import { formatClock } from '@/utils/formatTime'
 import { BackdropSlot } from './BackdropSlot'
-import type { BackdropMode } from './backdropStage'
+import { tileAspect, type BackdropMode } from './backdropStage'
 import { Clock } from './Clock'
 import { RunHeader, type Step } from './RunHeader'
 import styles from './RunScreen.module.css'
@@ -83,7 +83,13 @@ export function RunScreen({
       <div className={styles.body}>
         <div className={preparing ? styles.hidden : undefined}>{children}</div>
         {preparing && (
-          <BackdropSlot count={limitSec} aspect={1} cols={5} mode={countdown} variant="cover" />
+          <BackdropSlot
+            count={limitSec}
+            aspect={tileAspect(d)}
+            cols={5}
+            mode={countdown}
+            variant="cover"
+          />
         )}
       </div>
     </Screen>

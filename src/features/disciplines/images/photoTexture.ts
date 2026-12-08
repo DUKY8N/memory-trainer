@@ -32,7 +32,7 @@ export function photoTexture(src: string, onReady: () => void): CanvasTexture {
   cache.set(src, entry)
 
   const img = new Image()
-  img.onload = () => {
+  const draw = () => {
     ctx.drawImage(img, 0, 0, SIDE, SIDE)
     texture.needsUpdate = true
     entry.loaded = true
@@ -40,5 +40,6 @@ export function photoTexture(src: string, onReady: () => void): CanvasTexture {
     entry.waiting.clear()
   }
   img.src = src
+  img.decode().then(draw, () => {})
   return texture
 }

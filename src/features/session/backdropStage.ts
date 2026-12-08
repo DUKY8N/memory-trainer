@@ -11,6 +11,7 @@ export interface BackdropView {
   count: number
   aspect: number
   cols?: number
+  room?: number
   mode: BackdropMode
 }
 

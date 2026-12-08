@@ -1,9 +1,14 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
-import { MathUtils, type Group, type Texture } from 'three'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { MathUtils, PlaneGeometry, type Group, type Texture } from 'three'
+import { cardColor } from '@/styles/cardColor'
 
 const GAP = 0.9
 const PILE_SPREAD = 0.9
+const WARM = 4
+const NEAR = 2
+const BATCH = 2
+const BATCH_MS = 60
 
 interface DeckProps {
   ids: string[]
@@ -31,6 +36,18 @@ function Pile({ ids, cursor, size: [w, h], textureOf }: DeckProps) {
   const invalidate = useThree((s) => s.invalidate)
   const instant = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const started = useRef(false)
+  const [drawn, setDrawn] = useState(WARM)
+  const plane = useMemo(() => new PlaneGeometry(w, h), [w, h])
+  const blank = useMemo(() => cardColor('paper'), [])
+
+  useEffect(() => () => plane.dispose(), [plane])
+
+  useEffect(() => {
+    invalidate()
+    if (drawn >= ids.length) return
+    const timer = setTimeout(() => setDrawn((n) => n + BATCH), BATCH_MS)
+    return () => clearTimeout(timer)
+  }, [drawn, ids.length, invalidate])
   const pileX = w + GAP
 
   useEffect(() => {
@@ -63,10 +80,13 @@ function Pile({ ids, cursor, size: [w, h], textureOf }: DeckProps) {
 
   return (
     <group ref={root} scale={scale}>
-      {ids.map((id) => (
-        <mesh key={id}>
-          <planeGeometry args={[w, h]} />
-          <meshBasicMaterial map={textureOf(id, invalidate)} toneMapped={false} />
+      {ids.map((id, i) => (
+        <mesh key={id} geometry={plane}>
+          {i < drawn || Math.abs(i - cursor) <= NEAR ? (
+            <meshBasicMaterial key="face" map={textureOf(id, invalidate)} toneMapped={false} />
+          ) : (
+            <meshBasicMaterial key="blank" color={blank} toneMapped={false} />
+          )}
         </mesh>
       ))}
     </group>

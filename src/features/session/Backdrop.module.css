@@ -1,5 +1,6 @@
 .root {
   position: relative;
+  overflow: hidden;
 }
 
 .fill {
@@ -18,5 +19,9 @@
 
 .stage {
   position: absolute;
-  inset: 0;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: min(60vh, 520px);
+  transform: translateY(-50%);
 }
