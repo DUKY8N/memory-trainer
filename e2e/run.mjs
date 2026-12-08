@@ -194,6 +194,13 @@ await section('설정 화면', async () => {
       (await text('[data-testid=logo]')) === 'Memory Trainer',
     await text('[data-testid=logo]'),
   )
+  for (let i = 0; i < 5; i++) await page.click('[data-testid=logo]')
+  check(
+    '시작 화면 로고를 다섯 번 누르면 카드가 쏟아진다',
+    !!(await page.waitForSelector('[data-testid=storm] canvas')),
+  )
+  await page.waitForSelector('[data-testid=storm]', { hidden: true })
+  check('카드가 다 떨어지면 사라진다', !(await page.$('[data-testid=storm]')))
   check('설명은 처음에는 보이지 않는다', !(await page.$('dialog[open]')))
   await page.click('button[aria-label="규칙과 단축키 보기"]')
   check(

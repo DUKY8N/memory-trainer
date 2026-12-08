@@ -16,10 +16,12 @@ export function Header({
   children,
   action,
   onHome,
+  onLogo,
 }: {
   children: ReactNode
   action?: ReactNode
   onHome?: () => void
+  onLogo?: () => void
 }) {
   return (
     <header className={styles.root}>
@@ -35,7 +37,7 @@ export function Header({
             {LOGO}
           </button>
         ) : (
-          <div className={styles.logo} data-testid="logo">
+          <div className={styles.logo} data-testid="logo" onClick={onLogo}>
             {LOGO}
           </div>
         )}
