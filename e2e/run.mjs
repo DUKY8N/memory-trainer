@@ -223,6 +223,10 @@ await section('준비 시간', async () => {
     await text('[data-testid=panel]'),
   )
   check(
+    '준비 시간에는 남은 초만큼의 칸이 뜬다',
+    (await page.$eval('[data-testid=backdrop]', (e) => e.dataset.count)) === '20',
+  )
+  check(
     '암기할 내용은 아직 보이지 않는다',
     (await page.$eval('[data-testid=memo]', (e) => getComputedStyle(e).visibility)) === 'hidden',
   )
@@ -292,6 +296,11 @@ await section('숫자: 암기 키, 회상 편집, 레벨', async () => {
     JSON.stringify(r),
   )
 
+  check(
+    '결과 화면에는 문제 수만큼의 칸이 뜬다',
+    (await page.$eval('[data-testid=backdrop]', (e) => e.dataset.count)) === '8' &&
+      (await page.$('[data-testid=backdrop] canvas')) !== null,
+  )
   await click('처음으로')
   await page.waitForSelector('[data-screen=setup]')
   check('미달이면 통과 표시가 붙지 않는다', (await levels()).cleared === 0)

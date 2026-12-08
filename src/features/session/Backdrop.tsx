@@ -1,8 +1,9 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { MathUtils, type Group } from 'three'
 import { gridFor } from '@/lib/grid'
 import { cssToken } from '@/styles/token'
+import type { BackdropMode, BackdropView } from './backdropStage'
 
 const GAP = 0.08
 const TILT = -0.42
@@ -14,6 +15,11 @@ const WAVE_DELAY = 1.5
 const WAVE_HOLD = 0.55
 const WAVE_STEP = 0.28
 const HOVER_HOLD = 0.9
+const GRADE_DELAY = 0.5
+const GRADE_STEP = 0.07
+const GRADE_SPAN = 2.2
+const POP = 0.5
+const POP_HOLD = 0.18
 
 interface Colors {
   face: string
@@ -43,18 +49,23 @@ function useColors(): Colors {
 function Tiles({
   count,
   aspect,
+  mode,
   back,
+  right,
   face,
   instant,
 }: {
   count: number
   aspect: number
+  mode: BackdropMode
   back: string
+  right: string
   face: string
   instant: boolean
 }) {
   const root = useRef<Group>(null)
   const hovered = useRef<number[]>([])
+  const began = useRef(0)
   const viewport = useThree((s) => s.viewport)
   const invalidate = useThree((s) => s.invalidate)
   const clock = useThree((s) => s.clock)
@@ -67,25 +78,46 @@ function Tiles({
     viewport.height * MAX_TILE,
   )
 
+  useLayoutEffect(() => {
+    began.current = clock.elapsedTime
+  }, [mode, clock])
+
   useEffect(() => {
     invalidate()
-  }, [count, aspect, back, face, cols, scale, invalidate])
+  }, [count, aspect, mode, back, right, face, cols, scale, invalidate])
 
-  useFrame(({ clock }, rawDelta) => {
+  useFrame((_, rawDelta) => {
     const g = root.current
     if (!g) return
     const delta = Math.min(rawDelta, 0.05)
     const now = clock.elapsedTime
+    const since = now - began.current
     const period = (cols + rows) * WAVE_STEP + WAVE_REST
+    const gradeStep = Math.min(GRADE_STEP, GRADE_SPAN / count)
+    const passedSec =
+      mode.kind === 'countdown' ? Math.floor((performance.now() - mode.startedAt) / 1000) : 0
+
     g.children.forEach((tile, i) => {
       const col = i % cols
       const row = Math.floor(i / cols)
       const x = (col - (cols - 1) / 2) * stepX
       const y = ((rows - 1) / 2 - row) * stepY
-      const wave =
-        MathUtils.euclideanModulo(now - WAVE_DELAY - (col + row) * WAVE_STEP, period) < WAVE_HOLD
-      const held = now - (hovered.current[i] ?? -Infinity) < HOVER_HOLD
-      const turn = instant ? ((col + row * 2) % 5 === 0 ? Math.PI : 0) : wave || held ? Math.PI : 0
+      let flipped = false
+      let pop = 0
+      if (mode.kind === 'countdown') {
+        flipped = i < passedSec
+      } else if (mode.kind === 'result') {
+        const at = GRADE_DELAY + i * gradeStep
+        flipped = mode.marks[i] !== 'empty' && (instant || since > at)
+        if (!instant && since > at && since - at < POP_HOLD) pop = POP
+      } else if (instant) {
+        flipped = (col + row * 2) % 5 === 0
+      } else {
+        const wave =
+          MathUtils.euclideanModulo(now - WAVE_DELAY - (col + row) * WAVE_STEP, period) < WAVE_HOLD
+        flipped = wave || now - (hovered.current[i] ?? -Infinity) < HOVER_HOLD
+      }
+      const turn = flipped ? Math.PI : 0
       if (instant || !tile.userData.placed) {
         tile.position.set(x, y, 0)
         tile.rotation.y = instant ? turn : 0
@@ -93,6 +125,7 @@ function Tiles({
       } else {
         tile.position.x = MathUtils.damp(tile.position.x, x, 8, delta)
         tile.position.y = MathUtils.damp(tile.position.y, y, 8, delta)
+        tile.position.z = MathUtils.damp(tile.position.z, pop, 14, delta)
         tile.rotation.y = MathUtils.damp(tile.rotation.y, turn, 6, delta)
       }
     })
@@ -116,7 +149,10 @@ function Tiles({
             </mesh>
             <mesh rotation-y={Math.PI}>
               <planeGeometry args={[aspect, 1]} />
-              <meshBasicMaterial color={back} toneMapped={false} />
+              <meshBasicMaterial
+                color={mode.kind === 'result' && mode.marks[i] === 'correct' ? right : back}
+                toneMapped={false}
+              />
             </mesh>
           </group>
         ))}
@@ -128,19 +164,14 @@ function Tiles({
 export default function Backdrop({
   count,
   aspect,
-  solved,
+  mode,
   active,
-}: {
-  count: number
-  aspect: number
-  solved: boolean
-  active: boolean
-}) {
+}: BackdropView & { active: boolean }) {
   const colors = useColors()
   const instant = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   return (
     <Canvas
-      frameloop={!active ? 'never' : instant ? 'demand' : 'always'}
+      frameloop={!active ? 'never' : instant && mode.kind !== 'countdown' ? 'demand' : 'always'}
       dpr={[1, 2]}
       camera={{ fov: 35, position: [0, 0, 8] }}
       gl={{ antialias: true, alpha: true }}
@@ -148,8 +179,10 @@ export default function Backdrop({
       <Tiles
         count={count}
         aspect={aspect}
+        mode={mode}
         face={colors.face}
-        back={solved ? colors.solved : colors.ink}
+        back={mode.kind === 'idle' && mode.solved ? colors.solved : colors.ink}
+        right={colors.solved}
         instant={instant}
       />
     </Canvas>

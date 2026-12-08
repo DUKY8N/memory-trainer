@@ -36,6 +36,15 @@
   color: var(--mt-ink-soft);
 }
 
+.cell[data-mark='correct'] {
+  background: var(--mt-solved);
+  color: var(--mt-on-ink);
+}
+
+.cell[data-mark='correct'] .index {
+  color: var(--mt-on-ink);
+}
+
 .cell[data-mark='wrong'] {
   background: var(--mt-ink);
   color: var(--mt-on-ink);

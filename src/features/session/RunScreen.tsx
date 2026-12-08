@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Button } from '@/components/Button'
 import { Panel } from '@/components/Panel'
 import { Screen } from '@/components/Screen'
 import type { Discipline } from '@/features/disciplines/types'
 import { useElapsed } from '@/hooks/useElapsed'
 import { formatClock } from '@/utils/formatTime'
+import { BackdropSlot } from './BackdropSlot'
+import { tileAspect, type BackdropMode } from './backdropStage'
 import { Clock } from './Clock'
 import { RunHeader, type Step } from './RunHeader'
 import styles from './RunScreen.module.css'
@@ -30,6 +32,7 @@ export function RunScreen({
   const limited = limitSec > 0
   const remainingMs = limitSec * 1000 - elapsedMs
   const preparing = step === '준비'
+  const countdown = useMemo<BackdropMode>(() => ({ kind: 'countdown', startedAt }), [startedAt])
   const text = {
     준비: {
       title: d.name,
@@ -75,7 +78,12 @@ export function RunScreen({
       }
     >
       {/* 이 div를 조건부로 빼면 준비 → 암기에서 본문이 새로 만들어져, 미리 그려 둔 3D 덱이 사라진다 */}
-      <div className={preparing ? styles.hidden : undefined}>{children}</div>
+      <div className={styles.body}>
+        <div className={preparing ? styles.hidden : undefined}>{children}</div>
+        {preparing && (
+          <BackdropSlot count={limitSec} aspect={tileAspect(d)} mode={countdown} variant="cover" />
+        )}
+      </div>
     </Screen>
   )
 }

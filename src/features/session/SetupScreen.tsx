@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { Button } from '@/components/Button'
 import { Group } from '@/components/Group'
 import { Panel, type Pair } from '@/components/Panel'
@@ -12,6 +12,7 @@ import { toRun, type Settings } from '@/lib/settings'
 import { updateRecord, useProgress } from '@/store/progress'
 import { formatClock, formatMs } from '@/utils/formatTime'
 import { BackdropSlot } from './BackdropSlot'
+import { tileAspect, type BackdropMode } from './backdropStage'
 import { CustomFields } from './CustomFields'
 import { HelpButton } from './HelpButton'
 import { LevelPicker } from './LevelPicker'
@@ -36,6 +37,9 @@ export function SetupScreen({
   const run = toRun(d.levels, settings)
   const pass = levelOf(d.levels, settings.level).pass
   const best = bests[settings.level]
+
+  const solved = !custom && cleared(d.levels, bests, settings.level)
+  const mode = useMemo<BackdropMode>(() => ({ kind: 'idle', solved }), [solved])
 
   const pairs: Pair[] = [
     { label: '암기', value: formatClock(run.memoSec * 1000) },
@@ -100,11 +104,7 @@ export function SetupScreen({
         </Button>
       </Panel>
 
-      <BackdropSlot
-        count={run.count}
-        aspect={d.tile === 'card' ? 5 / 7 : d.wideCells ? 3 : 1}
-        solved={!custom && cleared(d.levels, bests, settings.level)}
-      />
+      <BackdropSlot count={run.count} aspect={tileAspect(d)} mode={mode} variant="fill" />
     </Screen>
   )
 }

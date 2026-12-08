@@ -1,10 +1,19 @@
 import { useSyncExternalStore } from 'react'
+import type { Discipline } from '@/features/disciplines/types'
+import type { Mark } from '@/lib/scoring'
+
+export type BackdropMode =
+  | { kind: 'idle'; solved: boolean }
+  | { kind: 'countdown'; startedAt: number }
+  | { kind: 'result'; marks: Mark[] }
 
 export interface BackdropView {
   count: number
   aspect: number
-  solved: boolean
+  mode: BackdropMode
 }
+
+export const tileAspect = (d: Discipline) => (d.tile === 'card' ? 5 / 7 : d.wideCells ? 3 : 1)
 
 interface State {
   view: BackdropView | null
@@ -12,6 +21,7 @@ interface State {
 }
 
 export const ROOMY = '(min-width: 960px) and (min-height: 800px)'
+export const WIDE = '(min-width: 720px)'
 export const stage = document.createElement('div')
 
 let state: State = { view: null, active: false }

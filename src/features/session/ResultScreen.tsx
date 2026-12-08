@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Button } from '@/components/Button'
 import { Group } from '@/components/Group'
 import { Panel, type Pair } from '@/components/Panel'
@@ -7,6 +8,8 @@ import type { Score } from '@/lib/scoring'
 import { cx } from '@/utils/cx'
 import { formatMs } from '@/utils/formatTime'
 import { ordinal } from '@/utils/ordinal'
+import { BackdropSlot } from './BackdropSlot'
+import { tileAspect, type BackdropMode } from './backdropStage'
 import styles from './ResultScreen.module.css'
 import { RunHeader } from './RunHeader'
 
@@ -45,6 +48,10 @@ export function ResultScreen({
       : passed
         ? '통과했습니다.'
         : `${pass}${d.unit} 이상 맞히면 통과입니다.`
+  const reveal = useMemo<BackdropMode>(
+    () => ({ kind: 'result', marks: score.marks }),
+    [score.marks],
+  )
   const pairs: Pair[] = [
     { label: '암기', value: formatMs(memoMs) },
     { label: '회상', value: formatMs(recallMs) },
@@ -74,6 +81,8 @@ export function ResultScreen({
           {onNext ? '다음 레벨' : '새 문제'}
         </Button>
       </Panel>
+
+      <BackdropSlot count={items.length} aspect={tileAspect(d)} mode={reveal} variant="band" />
 
       <Group title="위치별 결과">
         <ol className={cx(styles.list, d.wideCells && styles.wide, styles[d.tile ?? 'text'])}>
